@@ -3678,3 +3678,23 @@
     print-color-adjust: exact;
   }
 }
+
+/* Fix desbordamiento del calendario en iPhone */
+form > div,
+.search-field,
+.form-group,
+.input-wrapper {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+input[type="date"] {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
