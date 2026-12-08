@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Flight {
+  id            String             @id @default(cuid())
+  airline       String
+  flightNumber  String             @unique
+  origin        String
+  originCode    String
+  destination   String
+  destCode      String
+  departureTime DateTime
+  duration      Int                // in minutes
+  basePrice     Float
+  totalRows     Int                @default(20)
+  seatColumns   String             @default("A-F")
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  seats         SeatReservation[]
+
+  @@index([departureTime])
+  @@index([originCode, destCode])
+}
+
+model SeatReservation {
+  id              String   @id @default(cuid())
+  flightId        String
+  flight          Flight   @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  seatCode        String   // e.g., "12A"
+  passengerName   String
+  passengerEmail  String
+  passengerPhone  String?
+  status          String   @default("HELD") // "HELD" | "CONFIRMED"
+  holdToken       String?  @unique
+  expiresAt       DateTime?
+  pnr             String?  @unique
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([flightId, seatCode])
+  @@index([holdToken])
+  @@index([pnr])
+  @@index([status, expiresAt])
+}
